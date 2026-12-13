@@ -1,0 +1,66 @@
+# Acesso do Paperclip (host) ao k3s para o plugin @paperclipai/plugin-kubernetes (backend sandbox-cr/job).
+# Verbos derivados das chamadas da API no dist do plugin 2026.1207.0 (sem admin do cluster).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: paperclip-host
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: paperclip-server, namespace: paperclip-host}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: paperclip-server-token
+  namespace: paperclip-host
+  annotations: {kubernetes.io/service-account.name: paperclip-server}
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: paperclip-sandbox-provider}
+rules:
+  - apiGroups: [""]
+    resources: [namespaces]
+    verbs: [get, create]
+  - apiGroups: [""]
+    resources: [serviceaccounts, resourcequotas, limitranges]
+    verbs: [get, create]
+  - apiGroups: [rbac.authorization.k8s.io]
+    resources: [roles, rolebindings]
+    verbs: [get, create]
+  - apiGroups: [networking.k8s.io]
+    resources: [networkpolicies]
+    verbs: [get, create, delete]
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [create, delete]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list, watch, delete]
+  - apiGroups: [""]
+    resources: [pods/log]
+    verbs: [get]
+  - apiGroups: [""]
+    resources: [pods/exec]
+    verbs: [create, get]
+  - apiGroups: [batch]
+    resources: [jobs, jobs/status]
+    verbs: [get, create, delete]
+  - apiGroups: [agents.x-k8s.io]
+    resources: [sandboxes]
+    verbs: [get, list, watch, create, delete]
+  - apiGroups: [agents.x-k8s.io]
+    resources: [sandboxes/finalizers]
+    verbs: [update]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: paperclip-sandbox-provider}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: paperclip-sandbox-provider}
+subjects:
+  - {kind: ServiceAccount, name: paperclip-server, namespace: paperclip-host}
