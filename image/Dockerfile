@@ -8,6 +8,10 @@ ARG CLAUDE_CODE_VERSION=latest
 ARG CLAUDE_AGENT_ACP_VERSION=latest
 
 USER root
+# jq: the Paperclip skill helper (paperclip-issue-update.sh) needs it to update issues.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends jq \
+    && rm -rf /var/lib/apt/lists/*
 RUN npm install -g --no-fund --no-audit \
       @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} \
       @agentclientprotocol/claude-agent-acp@${CLAUDE_AGENT_ACP_VERSION} \
@@ -15,4 +19,4 @@ RUN npm install -g --no-fund --no-audit \
     && { chown -R 1000:1000 /usr/lib/node_modules || true; }
 USER 1000:1000
 
-RUN claude --version && claude-code --version && claude-agent-acp --version
+RUN claude --version && claude-code --version && claude-agent-acp --version && jq --version
