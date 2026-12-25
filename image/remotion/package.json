@@ -1,0 +1,14 @@
+{
+  "name": "remotion-starter",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render"
+  },
+  "dependencies": {
+    "@remotion/cli": "latest",
+    "react": "^19",
+    "react-dom": "^19",
+    "remotion": "latest"
+  }
+}
