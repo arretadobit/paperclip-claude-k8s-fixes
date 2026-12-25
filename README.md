@@ -65,7 +65,7 @@ espera. Sem acesso ao ghcr, `sudo ./apply.sh image-build` compila localmente (pr
 A imagem também traz o que um agente precisa para desenhar e editar com código, já que a raiz do pod é só leitura:
 ffmpeg, ImageMagick, `rsvg-convert`, Pillow/imageio/numpy/scipy/resvg-py, fontes DejaVu, Liberation e Noto, e um
 projeto Remotion pronto em `/opt/remotion`, com o navegador headless já baixado. Para usar:
-`cp -a /opt/remotion /workspace/video && cd /workspace/video && npx remotion render src/index.ts Hello out/video.mp4`.
+`novo-video /workspace/video && cd /workspace/video && npx remotion render src/index.ts Hello out/video.mp4` (o `novo-video` copia o projeto; o Claude Code pede aprovação para `cp -a`).
 
 ## O patch
 

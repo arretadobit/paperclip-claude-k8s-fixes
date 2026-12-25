@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# novo-video [DIR]: copies the Remotion starter (/opt/remotion, browser already downloaded) to DIR
+# (default /workspace/video), so an agent can edit src/ and render without needing `cp -a` approval.
+set -euo pipefail
+dest="${1:-/workspace/video}"
+case "$dest" in
+  /workspace/*|/tmp/*) ;;
+  *) echo "novo-video: DIR must be under /workspace or /tmp" >&2; exit 2 ;;
+esac
+if [ -e "$dest" ]; then echo "novo-video: $dest already exists" >&2; exit 1; fi
+mkdir -p "$(dirname "$dest")"
+cp -a /opt/remotion "$dest"
+echo "Remotion project ready in $dest"
+echo "Render: cd $dest && npx remotion render src/index.ts <Composition> out/video.mp4"

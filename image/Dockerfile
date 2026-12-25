@@ -30,9 +30,10 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 RUN pip3 install --no-cache-dir pillow imageio numpy scipy resvg-py
 
-# Remotion starter: copy it to the workspace (cp -a /opt/remotion /workspace/video), the
+# Remotion starter: copy it to the workspace with `novo-video [DIR]` (default /workspace/video), the
 # headless browser is already downloaded inside node_modules.
 COPY remotion /opt/remotion
+COPY --chmod=755 bin/novo-video /usr/local/bin/novo-video
 RUN cd /opt/remotion && npm install --no-fund --no-audit && npx remotion browser ensure \
     && chown -R 1000:1000 /opt/remotion
 USER 1000:1000
